@@ -1,0 +1,9 @@
+{
+  "name": "mangal",
+  "description": "A modern mobile application to access government services like subsidies, health, and education, enhanced with powerful AI features for assistance and creativity.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera",
+    "geolocation"
+  ]
+}

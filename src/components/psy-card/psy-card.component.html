@@ -1,0 +1,112 @@
+<div class="flex flex-col h-full bg-slate-100">
+  <!-- Header -->
+  <header class="bg-green-600 text-white p-4 flex items-center shadow-md z-10 sticky top-0">
+    <button (click)="goBack()" class="mr-4">
+      <span class="material-icons">arrow_back</span>
+    </button>
+    @if(appLogoUrl()) {
+      <img [src]="appLogoUrl()" alt="App Logo" class="h-8 w-8 mr-2 object-contain">
+    }
+    <h2 class="text-xl font-bold">My PSY Card</h2>
+  </header>
+
+  <main class="flex-grow p-4 overflow-y-auto flex flex-col items-center justify-center">
+    @if (user(); as currentUser) {
+      <div class="flex flex-col items-center">
+        <!-- The Card Element -->
+        <div #psyCard class="w-full max-w-sm aspect-[85.6/54] bg-gradient-to-br from-green-700 via-green-600 to-emerald-700 rounded-xl shadow-2xl p-4 text-white font-sans flex flex-col relative overflow-hidden">
+          <!-- Subtle background pattern -->
+          <div class="absolute inset-0 bg-repeat bg-center opacity-10" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCI+PGcgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjMiPjxwYXRoIGQ9Ik0gMTUgMCBMIDMwIDE1IEwgMTUgMzAgTCAwIDE1IFoiLz48L2c+PC9zdmc+');"></div>
+          
+          <div class="relative h-full flex flex-col z-10">
+              <!-- Header -->
+              <header class="flex justify-between items-center">
+                  <div class="flex items-center space-x-2">
+                    @if (appLogoUrl()) {
+                      <img [src]="appLogoUrl()" alt="App Logo" class="h-8 w-8 object-contain">
+                    }
+                    <h3 class="font-bold text-md leading-tight">Poribar Sathi Yojana</h3>
+                  </div>
+              </header>
+
+              <!-- Body -->
+              <main class="flex-grow flex items-center space-x-3 mt-2">
+                  <!-- Photo -->
+                  <div class="flex-shrink-0 w-24 h-full flex flex-col items-center justify-start pt-2">
+                      <div class="w-20 h-24 bg-gray-200 rounded-md flex items-center justify-center border-2 border-white/50 overflow-hidden shadow-lg">
+                          @if (currentUser.profilePicture) {
+                              <img [src]="currentUser.profilePicture" alt="User photo" class="w-full h-full object-cover">
+                          } @else {
+                              <span class="material-icons text-5xl text-gray-400">person</span>
+                          }
+                      </div>
+                  </div>
+
+                  <!-- Details & QR -->
+                  <div class="flex-grow flex h-full">
+                    <div class="flex flex-col justify-around w-full">
+                        <div>
+                          <p class="text-xs text-green-200 uppercase tracking-wider">Name</p>
+                          <p class="font-bold text-xl leading-tight truncate tracking-wide">{{ currentUser.fullName }}</p>
+                        </div>
+                        <div class="flex justify-between items-end">
+                          <div class="space-y-1.5">
+                              <div>
+                                  <p class="text-xs text-green-200 uppercase tracking-wider">PSY No.</p>
+                                  <p class="font-mono text-sm tracking-widest">{{ formattedId() }}</p>
+                              </div>
+                              <div>
+                                  <p class="text-xs text-green-200 uppercase tracking-wider">Date of Birth</p>
+                                  <p class="font-mono text-xs">{{ currentUser.dob ? currentUser.dob.split('-').reverse().join('/') : 'N/A' }}</p>
+                              </div>
+                          </div>
+                          @if (qrCodeUrl()) {
+                            <div class="flex-shrink-0">
+                                <div class="bg-white p-1 rounded-lg shadow-md w-16 h-16">
+                                    <img [src]="qrCodeUrl()" alt="User QR Code" class="w-full h-full">
+                                </div>
+                            </div>
+                          }
+                        </div>
+                    </div>
+                  </div>
+              </main>
+              
+              <!-- Hologram Strip -->
+              <div class="absolute bottom-1 left-28 h-12 w-20 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-70 skew-x-[-20deg]"></div>
+          </div>
+        </div>
+
+
+        <!-- Action Buttons & Messages -->
+        @if (orderStatus() === 'ordered') {
+          <div class="mt-6 w-full max-w-sm text-center bg-green-100 text-green-800 p-4 rounded-lg shadow-md">
+            <h4 class="font-bold">Order Placed!</h4>
+            <p class="text-sm">Your physical PSY Card will be delivered to your registered address within 15 working days.</p>
+          </div>
+        } @else {
+          <div class="mt-6 w-full max-w-sm grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button (click)="onDownloadCard()" class="w-full bg-white text-green-600 font-bold py-3 px-4 rounded-md shadow hover:bg-slate-50 transition flex items-center justify-center space-x-2">
+                <span class="material-icons">download</span>
+                <span>Download Card</span>
+              </button>
+              <button 
+                (click)="onOrderCard()"
+                [disabled]="!canAffordPhysicalCard()"
+                class="w-full bg-yellow-400 text-yellow-900 font-bold py-3 px-4 rounded-md shadow hover:bg-yellow-500 transition flex items-center justify-center space-x-2 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed">
+                <span class="material-icons">credit_card</span>
+                <span>Order Physical Card (₹100)</span>
+              </button>
+          </div>
+          @if (!canAffordPhysicalCard()) {
+            <p class="text-xs text-red-600 mt-2 text-center w-full max-w-sm">Insufficient balance in Main Wallet to order a physical card.</p>
+          }
+        }
+      </div>
+    } @else {
+      <div class="text-center text-gray-500">
+          <p>Could not load user data.</p>
+      </div>
+    }
+  </main>
+</div>
